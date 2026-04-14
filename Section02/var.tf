@@ -12,18 +12,6 @@ variable "SgIngressSshCidr" {
   }
 }
 
-variable "MyIamUserAccessKeyID" {
-  description = "IAM User - AWS Access Key ID."
-  type        = string
-  sensitive   = true
-}
-
-variable "MyIamUserSecretAccessKey" {
-  description = "IAM User - AWS Secret Access Key."
-  type        = string
-  sensitive   = true
-}
-
 variable "MyInstanceType" {
   description = "EC2 instance type."
   type        = string

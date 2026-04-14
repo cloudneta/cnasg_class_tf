@@ -36,16 +36,6 @@ resource "aws_instance" "eks_bastion" {
   user_data = <<-EOF
     #!/bin/bash
 
-    echo 'export AWS_PAGER=""' >> /etc/profile
-    echo "export AWS_DEFAULT_REGION=${var.TargetRegion}" >> /etc/profile
-
-    # IAM User Credentials
-    aws configure set aws_access_key_id ${var.MyIamUserAccessKeyID}
-    aws configure set aws_secret_access_key ${var.MyIamUserSecretAccessKey}
-    aws configure set default.region ${var.TargetRegion}
-    export ACCOUNT_ID=$(aws sts get-caller-identity --query 'Account' --output text)
-    echo "export ACCOUNT_ID=$(aws sts get-caller-identity --query 'Account' --output text)" >> /etc/profile
-
     wget https://busybox.net/downloads/binaries/1.31.0-defconfig-multiarch-musl/busybox-x86_64
     mv busybox-x86_64 busybox
     chmod +x busybox
