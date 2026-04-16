@@ -20,7 +20,7 @@ data "aws_ssm_parameter" "ami" {
 
 
 # EC2 인스턴스를 생성.
-resource "aws_instance" "eks_bastion" {
+resource "aws_instance" "cnasg_ec2" {
   ami                         = data.aws_ssm_parameter.ami.value
   instance_type               = var.MyInstanceType
   key_name                    = var.KeyName
