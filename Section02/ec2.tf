@@ -30,7 +30,7 @@ resource "aws_instance" "eks_bastion" {
   vpc_security_group_ids      = [aws_security_group.cnasg_sec_group.id]
 
   tags = {
-    Name = "cnaee-bastion-EC2"
+    Name = "cnasg-bastion-EC2"
   }
 
   user_data = <<-EOF
