@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: library-db-init
+  namespace: default
+data:
+  init.sql: |
+    CREATE DATABASE IF NOT EXISTS librarydb;
+    USE librarydb;
+
+    CREATE TABLE IF NOT EXISTS books (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      title VARCHAR(100) NOT NULL,
+      author VARCHAR(50) NOT NULL,
+      status VARCHAR(20) NOT NULL DEFAULT '대출가능'
+    );
+
+    INSERT INTO books (title, author, status) VALUES
+      ('클린 코드', '로버트 마틴', '대출가능'),
+      ('이펙티브 자바', '조슈아 블로크', '대출중'),
+      ('그림으로 배우는 클라우드', '오카다 아츠시', '대출가능'),
+      ('AWS 교과서', 'CloudNet@', '대출중'),
+      ('쿠버네티스 인 액션', '마르코 룩샤', '대출가능');
+
+    CREATE USER IF NOT EXISTS 'libuser'@'%' IDENTIFIED BY 'libpass1234';
+    GRANT ALL PRIVILEGES ON librarydb.* TO 'libuser'@'%';
+    FLUSH PRIVILEGES;
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: library-db
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: library-db
+  template:
+    metadata:
+      labels:
+        app: library-db
+    spec:
+      containers:
+        - name: mariadb
+          image: mariadb:10.11
+          env:
+            - name: MARIADB_ROOT_PASSWORD
+              value: "rootpass1234"
+          volumeMounts:
+            - name: init-sql
+              mountPath: /docker-entrypoint-initdb.d
+          ports:
+            - containerPort: 3306
+      volumes:
+        - name: init-sql
+          configMap:
+            name: library-db-init
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: library-db-svc
+  namespace: default
+spec:
+  type: NodePort
+  selector:
+    app: library-db
+  ports:
+    - port: 3306
+      targetPort: 3306
+      nodePort: 30036
